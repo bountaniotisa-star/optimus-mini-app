@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+  <meta name="theme-color" content="#0f0f23"/>
+  <title>Optimus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root{--bg:#0f0f23;--bg2:#1a1a2e;--txt:#e2e8f0;--txt2:#94a3b8;--txt3:#64748b;--blue:#229ED9;--green:#3ecf8e;--amber:#f59e0b;--red:#ef4444;--violet:#8b5cf6}
+    *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+    body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--txt);overflow-x:hidden;-webkit-font-smoothing:antialiased;min-height:100vh}
+    h1,h2,h3{font-family:'Manrope',sans-serif}
+    .container{max-width:480px;margin:0 auto;padding:16px 16px 80px}
+    .glass{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-radius:16px;padding:16px;margin-bottom:12px}
+    .glass:active{transform:scale(.97);transition:transform .1s}
+    .header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;padding-top:8px}
+    .header h1{font-size:22px;font-weight:800;background:linear-gradient(to right,var(--blue),var(--violet));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .header .date{font-size:11px;color:var(--txt3);text-transform:uppercase;letter-spacing:.5px}
+    .stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
+    .stat{text-align:center;padding:12px 8px}
+    .stat-val{font-size:20px;font-weight:700;font-family:'Manrope',sans-serif}
+    .stat-label{font-size:10px;color:var(--txt3);text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+    .section-title{font-size:11px;color:var(--txt3);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;font-weight:600}
+    .wellbeing-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0}
+    .wellbeing-row:not(:last-child){border-bottom:1px solid rgba(255,255,255,.04)}
+    .wb-label{font-size:13px;color:var(--txt2)}
+    .wb-val{font-size:13px;font-weight:600}
+    .badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:600}
+    .badge-green{background:rgba(62,207,142,.2);color:var(--green)}
+    .badge-amber{background:rgba(245,158,11,.2);color:var(--amber)}
+    .badge-red{background:rgba(239,68,68,.2);color:var(--red)}
+    .badge-blue{background:rgba(34,158,217,.2);color:var(--blue)}
+    .badge-violet{background:rgba(139,92,246,.2);color:var(--violet)}
+    .progress-bar{height:6px;background:rgba(255,255,255,.06);border-radius:999px;overflow:hidden;margin-top:6px}
+    .progress-fill{height:100%;border-radius:999px;transition:width .5s ease}
+    .workout-info{display:flex;gap:16px;flex-wrap:wrap}
+    .workout-info div{font-size:12px;color:var(--txt2)}
+    .workout-info span{font-weight:600;color:var(--txt)}
+    .nav{position:fixed;bottom:0;left:0;right:0;background:rgba(15,15,35,.95);backdrop-filter:blur(20px);border-top:1px solid rgba(255,255,255,.06);display:flex;justify-content:space-around;padding:8px 0 env(safe-area-inset-bottom,8px);z-index:50}
+    .nav-item{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 12px;color:var(--txt3);font-size:9px;cursor:pointer;transition:color .2s}
+    .nav-item.active{color:var(--blue)}
+    .nav-item svg{width:20px;height:20px}
+    .loading{display:flex;justify-content:center;align-items:center;height:60vh}
+    .spinner{width:32px;height:32px;border:3px solid rgba(255,255,255,.1);border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+    .fade-in{animation:fadeIn .3s ease-out}
+    .screen{display:none}.screen.active{display:block}
+    .input-group{margin-bottom:12px}
+    .input-group label{display:block;font-size:11px;color:var(--txt3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+    .input-group input,.input-group textarea,.input-group select{width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px 14px;color:var(--txt);font-family:inherit;font-size:14px;outline:none}
+    .input-group input:focus,.input-group textarea:focus{border-color:var(--blue)}
+    .input-group textarea{resize:none;min-height:100px}
+    .btn{width:100%;padding:12px;border:none;border-radius:12px;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s}
+    .btn:active{transform:scale(.97)}
+    .btn-primary{background:var(--blue);color:white}
+    .btn-primary:disabled{opacity:.5}
+    .tabs{display:flex;gap:6px;margin-bottom:16px;overflow-x:auto;padding-bottom:4px}
+    .tab{padding:6px 14px;border-radius:999px;font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;background:rgba(255,255,255,.05);color:var(--txt2);border:none;font-family:inherit}
+    .tab.active{background:var(--blue);color:white}
+    .journal-entry{padding:12px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+    .journal-date{font-size:10px;color:var(--txt3)}
+    .journal-text{font-size:13px;color:var(--txt);margin-top:4px;line-height:1.5}
+    .chat-messages{height:calc(100vh - 180px);overflow-y:auto;padding-bottom:16px}
+    .chat-bubble{max-width:80%;padding:10px 14px;border-radius:16px;margin-bottom:8px;font-size:13px;line-height:1.5}
+    .chat-user{background:var(--blue);color:white;margin-left:auto;border-bottom-right-radius:4px}
+    .chat-ai{background:rgba(255,255,255,.06);color:var(--txt);border-bottom-left-radius:4px}
+    .chat-input-row{display:flex;gap:8px;position:fixed;bottom:64px;left:16px;right:16px;max-width:448px;margin:0 auto}
+    .chat-input-row input{flex:1}
+  </style>
+</head>
+<body>
+  <div class="container" id="app">
+    <div class="loading" id="loader"><div class="spinner"></div></div>
+  </div>
+  <nav class="nav" id="nav">
+    <div class="nav-item active" data-screen="dashboard" onclick="switchScreen('dashboard')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>&#913;&#961;&#967;&#953;&#954;&#942;</span>
+    </div>
+    <div class="nav-item" data-screen="input" onclick="switchScreen('input')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      <span>&#917;&#953;&#963;&#945;&#947;&#969;&#947;&#942;</span>
+    </div>
+    <div class="nav-item" data-screen="journal" onclick="switchScreen('journal')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+      <span>&#919;&#956;&#949;&#961;&#959;&#955;&#972;&#947;&#953;&#959;</span>
+    </div>
+    <div class="nav-item" data-screen="chat" onclick="switchScreen('chat')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+      <span>Chat</span>
+    </div>
+  </nav>
+<script>
+const SB_URL='https://gdirlkqsusgaeryfldmd.supabase.co';
+const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdkaXJsa3FzdXNnYWVyeWZsZG1kIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzEzOTQ4ODIsImV4cCI6MjA4Njk3MDg4Mn0.94sLCjdNBk1b2XFVwN9byv756qSZydt5ihE16VmY8Yw';
+const tg=window.Telegram?.WebApp;
+async function sbRpc(fn,body={}){
+  const r=await fetch(`${SB_URL}/rest/v1/rpc/${fn}`,{
+    method:'POST',headers:{'Content-Type':'application/json','apikey':SB_KEY,'Authorization':`Bearer ${SB_KEY}`},
+    body:JSON.stringify(body)
+  });
+  return r.json();
+}
+async function sbQuery(table,params=''){
+  const r=await fetch(`${SB_URL}/rest/v1/${table}?${params}`,{
+    headers:{'apikey':SB_KEY,'Authorization':`Bearer ${SB_KEY}`}
+  });
+  return r.json();
+}
+async function sbInsert(table,data){
+  const r=await fetch(`${SB_URL}/rest/v1/${table}`,{
+    method:'POST',headers:{'Content-Type':'application/json','apikey':SB_KEY,'Authorization':`Bearer ${SB_KEY}`,'Prefer':'return=minimal'},
+    body:JSON.stringify(data)
+  });
+  return r.ok;
+}
+let currentScreen='dashboard';
+let dashData=null;
+function switchScreen(name){
+  currentScreen=name;
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active',n.dataset.screen===name));
+  renderScreen();
+}
+function formatDate(d){
+  const days=['\u039a\u03c5\u03c1\u03b9\u03b1\u03ba\u03ae','\u0394\u03b5\u03c5\u03c4\u03ad\u03c1\u03b1','\u03a4\u03c1\u03af\u03c4\u03b7','\u03a4\u03b5\u03c4\u03ac\u03c1\u03c4\u03b7','\u03a0\u03ad\u03bc\u03c0\u03c4\u03b7','\u03a0\u03b1\u03c1\u03b1\u03c3\u03ba\u03b5\u03c5\u03ae','\u03a3\u03ac\u03b2\u03b2\u03b1\u03c4\u03bf'];
+  const months=['\u0399\u03b1\u03bd','\u03a6\u03b5\u03b2','\u039c\u03b1\u03c1','\u0391\u03c0\u03c1','\u039c\u03b1\u03ca','\u0399\u03bf\u03c5\u03bd','\u0399\u03bf\u03c5\u03bb','\u0391\u03c5\u03b3','\u03a3\u03b5\u03c0','\u039f\u03ba\u03c4','\u039d\u03bf\u03b5','\u0394\u03b5\u03ba'];
+  const dt=new Date(d);
+  return `${days[dt.getDay()]}, ${dt.getDate()} ${months[dt.getMonth()]}`;
+}
+function moodIcon(m){const map={great:'\ud83d\ude0a',good:'\ud83d\ude42',neutral:'\ud83d\ude10',bad:'\ud83d\ude15',terrible:'\ud83d\ude1e'};return map[m]||'\u2014';}
+function moodLabel(m){const map={great:'\u0395\u03be\u03b1\u03b9\u03c1\u03b5\u03c4\u03b9\u03ba\u03ae',good:'\u039a\u03b1\u03bb\u03ae',neutral:'\u039c\u03ad\u03c4\u03c1\u03b9\u03b1',bad:'\u039a\u03b1\u03ba\u03ae',terrible:'\u03a7\u03ac\u03bb\u03b9\u03b1'};return map[m]||'\u2014';}
+function sleepLabel(q){const map={excellent:'\u0386\u03c1\u03b9\u03c3\u03c4\u03bf\u03c2',good:'\u039a\u03b1\u03bb\u03cc\u03c2',fair:'\u039c\u03ad\u03c4\u03c1\u03b9\u03bf\u03c2',poor:'\u039a\u03b1\u03ba\u03cc\u03c2'};return map[q]||'\u2014';}
+function sleepBadge(q){const map={excellent:'green',good:'green',fair:'amber',poor:'red'};return map[q]||'blue';}
+
+function renderDashboard(){
+  const d=dashData;
+  if(!d)return '<div class="loading"><div class="spinner"></div></div>';
+  const w=d.wellbeing||{};
+  const wk=d.last_workout;
+  const b=d.budget||{};
+  const pct=b.monthly_budget>0?Math.round((b.spent_this_month/b.monthly_budget)*100):0;
+  return `
+    <div class="header fade-in">
+      <div><h1>Optimus</h1><div class="date">${formatDate(new Date())}</div></div>
+      <div class="badge badge-blue">${d.streak_days||0}d streak</div>
+    </div>
+    <div class="stats-grid fade-in">
+      <div class="glass stat"><div class="stat-val" style="color:var(--blue)">${w.steps?.toLocaleString()||'\u2014'}</div><div class="stat-label">\u0392\u03ae\u03bc\u03b1\u03c4\u03b1</div></div>
+      <div class="glass stat"><div class="stat-val" style="color:var(--red)">${w.resting_heart_rate||'\u2014'}</div><div class="stat-label">\u039a\u03b1\u03c1\u03b4. \u03a0\u03b1\u03bb\u03bc\u03cc\u03bd</div></div>
+      <div class="glass stat"><div class="stat-val" style="color:var(--green)">${w.vo2_max||'\u2014'}</div><div class="stat-label">VO2 Max</div></div>
+      <div class="glass stat"><div class="stat-val" style="color:var(--amber)">${w.active_calories||'\u2014'}</div><div class="stat-label">\u0398\u03b5\u03c1\u03bc\u03af\u03b4\u03b5\u03c2</div></div>
+    </div>
+    <div class="glass fade-in">
+      <div class="section-title">\u0395\u03c5\u03b5\u03be\u03af\u03b1</div>
+      <div class="wellbeing-row"><span class="wb-label">\u038e\u03c0\u03bd\u03bf\u03c2</span><span class="badge badge-${sleepBadge(w.sleep_quality)}">${sleepLabel(w.sleep_quality)}</span></div>
+      <div class="wellbeing-row"><span class="wb-label">\u0395\u03bd\u03ad\u03c1\u03b3\u03b5\u03b9\u03b1</span><span class="wb-val">${w.energy_level?w.energy_level+'/10':'\u2014'}</span></div>
+      <div class="wellbeing-row"><span class="wb-label">\u0394\u03b9\u03ac\u03b8\u03b5\u03c3\u03b7</span><span class="wb-val">${w.mood?moodIcon(w.mood)+' '+moodLabel(w.mood):'\u2014'}</span></div>
+      <div class="wellbeing-row"><span class="wb-label">Stress</span><span class="wb-val">${w.avg_stress||'\u2014'}</span></div>
+    </div>
+    ${wk?`<div class="glass fade-in">
+      <div class="section-title">\u03a4\u03b5\u03bb\u03b5\u03c5\u03c4\u03b1\u03af\u03b1 \u03a0\u03c1\u03bf\u03c0\u03cc\u03bd\u03b7\u03c3\u03b7</div>
+      <div style="font-weight:600;margin-bottom:8px">${wk.workout_type||'\u2014'}</div>
+      <div class="workout-info">
+        <div>\u0394\u03b9\u03ac\u03c1\u03ba\u03b5\u03b9\u03b1: <span>${wk.duration_minutes||'\u2014'}'</span></div>
+        <div>\u0398\u03b5\u03c1\u03bc\u03af\u03b4\u03b5\u03c2: <span>${wk.calories_burned||'\u2014'}</span></div>
+        ${wk.avg_heart_rate?`<div>Avg HR: <span>${wk.avg_heart_rate}</span></div>`:''}
+      </div>
+    </div>`:''}
+    <div class="glass fade-in">
+      <div class="section-title">\u03a0\u03c1\u03bf\u03cb\u03c0\u03bf\u03bb\u03bf\u03b3\u03b9\u03c3\u03bc\u03cc\u03c2</div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px">
+        <span>${b.spent_this_month?.toFixed(0)||0}\u20ac / ${b.monthly_budget||0}\u20ac</span>
+        <span class="badge badge-${pct>90?'red':pct>70?'amber':'green'}">${pct}%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${Math.min(pct,100)}%;background:${pct>90?'var(--red)':pct>70?'var(--amber)':'var(--green)'}"></div></div>
+    </div>
+    ${(d.pending_followups||0)>0?`<div class="glass fade-in" style="border-color:rgba(239,68,68,.3)">
+      <div style="display:flex;align-items:center;gap:8px"><span style="color:var(--red);font-size:18px">\u26a0\ufe0f</span><span style="font-size:13px">${d.pending_followups} \u03b5\u03ba\u03ba\u03c1\u03b5\u03bc\u03ae follow-ups</span></div>
+    </div>`:''}
+  `;
+}
+function renderInput(){
+  return `
+    <div class="header fade-in"><h1>\u0395\u03b9\u03c3\u03b1\u03b3\u03c9\u03b3\u03ae</h1></div>
+    <div class="tabs fade-in" id="inputTabs">
+      <button class="tab active" onclick="setInputTab('expense')">\u0388\u03be\u03bf\u03b4\u03bf</button>
+      <button class="tab" onclick="setInputTab('task')">\u0395\u03c1\u03b3\u03b1\u03c3\u03af\u03b1</button>
+      <button class="tab" onclick="setInputTab('wellbeing')">\u0395\u03c5\u03b5\u03be\u03af\u03b1</button>
+      <button class="tab" onclick="setInputTab('note')">\u03a3\u03b7\u03bc\u03b5\u03af\u03c9\u03c3\u03b7</button>
+    </div>
+    <div id="inputForm">${renderExpenseForm()}</div>
+  `;
+}
+let inputTab='expense';
+function setInputTab(t){
+  inputTab=t;
+  const labels={expense:'\u0388\u03be\u03bf\u03b4\u03bf',task:'\u0395\u03c1\u03b3\u03b1\u03c3\u03af\u03b1',wellbeing:'\u0395\u03c5\u03b5\u03be\u03af\u03b1',note:'\u03a3\u03b7\u03bc\u03b5\u03af\u03c9\u03c3\u03b7'};
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.textContent===labels[t]));
+  const formMap={expense:renderExpenseForm,task:renderTaskForm,wellbeing:renderWellbeingForm,note:renderNoteForm};
+  document.getElementById('inputForm').innerHTML=(formMap[t]||renderExpenseForm)();
+}
+function renderExpenseForm(){
+  return `<div class="glass fade-in">
+    <div class="input-group"><label>\u03a0\u03bf\u03c3\u03cc (\u20ac)</label><input type="number" id="expAmount" step="0.01" placeholder="0.00"/></div>
+    <div class="input-group"><label>\u039a\u03b1\u03c4\u03b7\u03b3\u03bf\u03c1\u03af\u03b1</label><select id="expCat"><option>food</option><option>transport</option><option>entertainment</option><option>shopping</option><option>bills</option><option>health</option><option>other</option></select></div>
+    <div class="input-group"><label>\u03a0\u03b5\u03c1\u03b9\u03b3\u03c1\u03b1\u03c6\u03ae</label><input type="text" id="expDesc" placeholder="\u03c0.\u03c7. \u039a\u03b1\u03c6\u03ad\u03c2"/></div>
+    <button class="btn btn-primary" onclick="submitExpense()">\u039a\u03b1\u03c4\u03b1\u03c7\u03ce\u03c1\u03b7\u03c3\u03b7</button>
+  </div>`;
+}
+function renderTaskForm(){
+  return `<div class="glass fade-in">
+    <div class="input-group"><label>\u0395\u03c1\u03b3\u03b1\u03c3\u03af\u03b1</label><input type="text" id="taskTitle" placeholder="\u03a4\u03af\u03c4\u03bb\u03bf\u03c2 \u03b5\u03c1\u03b3\u03b1\u03c3\u03af\u03b1\u03c2"/></div>
+    <div class="input-group"><label>\u03a0\u03c1\u03bf\u03c4\u03b5\u03c1\u03b1\u03b9\u03cc\u03c4\u03b7\u03c4\u03b1</label><select id="taskPri"><option value="medium">\u039c\u03b5\u03c3\u03b1\u03af\u03b1</option><option value="high">\u03a5\u03c8\u03b7\u03bb\u03ae</option><option value="low">\u03a7\u03b1\u03bc\u03b7\u03bb\u03ae</option></select></div>
+    <button class="btn btn-primary" onclick="submitTask()">\u03a0\u03c1\u03bf\u03c3\u03b8\u03ae\u03ba\u03b7</button>
+  </div>`;
+}
+function renderWellbeingForm(){
+  return `<div class="glass fade-in">
+    <div class="input-group"><label>\u0394\u03b9\u03ac\u03b8\u03b5\u03c3\u03b7</label><select id="wbMood"><option value="great">\ud83d\ude0a \u0395\u03be\u03b1\u03b9\u03c1\u03b5\u03c4\u03b9\u03ba\u03ae</option><option value="good">\ud83d\ude42 \u039a\u03b1\u03bb\u03ae</option><option value="neutral">\ud83d\ude10 \u039c\u03ad\u03c4\u03c1\u03b9\u03b1</option><option value="bad">\ud83d\ude15 \u039a\u03b1\u03ba\u03ae</option><option value="terrible">\ud83d\ude1e \u03a7\u03ac\u03bb\u03b9\u03b1</option></select></div>
+    <div class="input-group"><label>\u0395\u03bd\u03ad\u03c1\u03b3\u03b5\u03b9\u03b1 (1-10)</label><input type="range" id="wbEnergy" min="1" max="10" value="5"/></div>
+    <div class="input-group"><label>\u03a0\u03bf\u03b9\u03cc\u03c4\u03b7\u03c4\u03b1 \u038e\u03c0\u03bd\u03bf\u03c5</label><select id="wbSleep"><option value="good">\u039a\u03b1\u03bb\u03cc\u03c2</option><option value="excellent">\u0386\u03c1\u03b9\u03c3\u03c4\u03bf\u03c2</option><option value="fair">\u039c\u03ad\u03c4\u03c1\u03b9\u03bf\u03c2</option><option value="poor">\u039a\u03b1\u03ba\u03cc\u03c2</option></select></div>
+    <button class="btn btn-primary" onclick="submitWellbeing()">\u0391\u03c0\u03bf\u03b8\u03ae\u03ba\u03b5\u03c5\u03c3\u03b7</button>
+  </div>`;
+}
+function renderNoteForm(){
+  return `<div class="glass fade-in">
+    <div class="input-group"><label>\u03a3\u03b7\u03bc\u03b5\u03af\u03c9\u03c3\u03b7</label><textarea id="noteText" placeholder="\u0393\u03c1\u03ac\u03c8\u03b5 \u03ba\u03ac\u03c4\u03b9..."></textarea></div>
+    <button class="btn btn-primary" onclick="submitNote()">\u0391\u03c0\u03bf\u03b8\u03ae\u03ba\u03b5\u03c5\u03c3\u03b7</button>
+  </div>`;
+}
+async function submitExpense(){
+  const amt=parseFloat(document.getElementById('expAmount').value);
+  if(!amt)return;
+  const ok=await sbInsert('expenses',{amount:amt,category:document.getElementById('expCat').value,description:document.getElementById('expDesc').value||null,expense_date:new Date().toISOString().slice(0,10)});
+  if(ok){showToast('\u2705 \u0388\u03be\u03bf\u03b4\u03bf \u03ba\u03b1\u03c4\u03b1\u03c7\u03c9\u03c1\u03ae\u03b8\u03b7\u03ba\u03b5');document.getElementById('expAmount').value='';document.getElementById('expDesc').value='';}
+}
+async function submitTask(){
+  const title=document.getElementById('taskTitle').value;
+  if(!title)return;
+  const ok=await sbInsert('tasks',{title,priority:document.getElementById('taskPri').value,status:'pending'});
+  if(ok){showToast('\u2705 \u0395\u03c1\u03b3\u03b1\u03c3\u03af\u03b1 \u03c0\u03c1\u03bf\u03c3\u03c4\u03ad\u03b8\u03b7\u03ba\u03b5');document.getElementById('taskTitle').value='';}
+}
+async function submitWellbeing(){
+  const data={mood:document.getElementById('wbMood').value,energy_level:parseInt(document.getElementById('wbEnergy').value),sleep_quality:document.getElementById('wbSleep').value,log_date:new Date().toISOString().slice(0,10)};
+  const ok=await sbInsert('wellbeing_logs',data);
+  if(ok)showToast('\u2705 \u0395\u03c5\u03b5\u03be\u03af\u03b1 \u03b1\u03c0\u03bf\u03b8\u03b7\u03ba\u03b5\u03cd\u03c4\u03b7\u03ba\u03b5');
+}
+async function submitNote(){
+  const text=document.getElementById('noteText').value;
+  if(!text)return;
+  const ok=await sbInsert('journal_entries',{content:text,entry_date:new Date().toISOString().slice(0,10)});
+  if(ok){showToast('\u2705 \u03a3\u03b7\u03bc\u03b5\u03af\u03c9\u03c3\u03b7 \u03b1\u03c0\u03bf\u03b8\u03b7\u03ba\u03b5\u03cd\u03c4\u03b7\u03ba\u03b5');document.getElementById('noteText').value='';}
+}
+function showToast(msg){
+  const t=document.createElement('div');
+  t.style.cssText='position:fixed;top:20px;left:50%;transform:translateX(-50%);background:rgba(62,207,142,.9);color:white;padding:8px 20px;border-radius:999px;font-size:13px;font-weight:600;z-index:999;animation:fadeIn .3s';
+  t.textContent=msg;document.body.appendChild(t);
+  if(tg?.HapticFeedback)tg.HapticFeedback.notificationOccurred('success');
+  setTimeout(()=>t.remove(),2000);
+}
+let journalEntries=[];
+function renderJournal(){
+  return `
+    <div class="header fade-in"><h1>\u0397\u03bc\u03b5\u03c1\u03bf\u03bb\u03cc\u03b3\u03b9\u03bf</h1></div>
+    <div class="glass fade-in">
+      <div class="input-group"><textarea id="journalText" placeholder="\u03a0\u03ce\u03c2 \u03ae\u03c4\u03b1\u03bd \u03b7 \u03bc\u03ad\u03c1\u03b1 \u03c3\u03bf\u03c5;"></textarea></div>
+      <button class="btn btn-primary" onclick="submitJournal()">\u0391\u03c0\u03bf\u03b8\u03ae\u03ba\u03b5\u03c5\u03c3\u03b7</button>
+    </div>
+    <div id="journalList">${journalEntries.map(e=>`
+      <div class="journal-entry fade-in">
+        <div class="journal-date">${formatDate(e.entry_date)}</div>
+        <div class="journal-text">${e.content}</div>
+      </div>`).join('')}
+    </div>
+  `;
+}
+async function submitJournal(){
+  const text=document.getElementById('journalText').value;
+  if(!text)return;
+  const ok=await sbInsert('journal_entries',{content:text,entry_date:new Date().toISOString().slice(0,10)});
+  if(ok){showToast('\u2705 \u0391\u03c0\u03bf\u03b8\u03b7\u03ba\u03b5\u03cd\u03c4\u03b7\u03ba\u03b5');loadJournal();renderScreen();}
+}
+async function loadJournal(){
+  journalEntries=await sbQuery('journal_entries','order=entry_date.desc&limit=20');
+}
+let chatMessages=[{role:'ai',text:'\u0393\u03b5\u03b9\u03b1 \u03c3\u03bf\u03c5! \u0395\u03af\u03bc\u03b1\u03b9 \u03bf Optimus, \u03bf \u03c0\u03c1\u03bf\u03c3\u03c9\u03c0\u03b9\u03ba\u03cc\u03c2 \u03c3\u03bf\u03c5 \u03b2\u03bf\u03b7\u03b8\u03cc\u03c2. \u03a0\u03ce\u03c2 \u03bc\u03c0\u03bf\u03c1\u03ce \u03bd\u03b1 \u03c3\u03b5 \u03b2\u03bf\u03b7\u03b8\u03ae\u03c3\u03c9;'}];
+function renderChat(){
+  return `
+    <div class="header fade-in"><h1>Chat</h1></div>
+    <div class="chat-messages" id="chatMsgs">
+      ${chatMessages.map(m=>`<div class="chat-bubble chat-${m.role==='ai'?'ai':'user'}">${m.text}</div>`).join('')}
+    </div>
+    <div class="chat-input-row">
+      <input type="text" id="chatInput" placeholder="\u0393\u03c1\u03ac\u03c8\u03b5 \u03bc\u03ae\u03bd\u03c5\u03bc\u03b1..." onkeypress="if(event.key==='Enter')sendChat()"/>
+      <button class="btn btn-primary" style="width:auto;padding:10px 16px" onclick="sendChat()">\u2192</button>
+    </div>
+  `;
+}
+async function sendChat(){
+  const input=document.getElementById('chatInput');
+  const text=input.value.trim();
+  if(!text)return;
+  chatMessages.push({role:'user',text});
+  input.value='';
+  renderScreen();
+  setTimeout(()=>{
+    chatMessages.push({role:'ai',text:'\u0391\u03c5\u03c4\u03ae \u03b7 \u03bb\u03b5\u03b9\u03c4\u03bf\u03c5\u03c1\u03b3\u03af\u03b1 \u03b8\u03b1 \u03b5\u03bd\u03b5\u03c1\u03b3\u03bf\u03c0\u03bf\u03b9\u03b7\u03b8\u03b5\u03af \u03c3\u03cd\u03bd\u03c4\u03bf\u03bc\u03b1! \ud83d\ude80'});
+    renderScreen();
+  },1000);
+}
+function renderScreen(){
+  const app=document.getElementById('app');
+  const screens={dashboard:renderDashboard,input:renderInput,journal:renderJournal,chat:renderChat};
+  app.innerHTML=(screens[currentScreen]||renderDashboard)();
+}
+(async()=>{
+  if(tg){tg.ready();tg.expand();}
+  try{
+    dashData=await sbRpc('get_dashboard_data');
+    await loadJournal();
+  }catch(e){console.error(e);}
+  renderScreen();
+})();
+</script>
+</body>
+</html>
