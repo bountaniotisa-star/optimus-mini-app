@@ -119,6 +119,13 @@ async function sbInsert(table,data){
   });
   return r.ok;
 }
+async function sbUpsert(table,data,onConflict){
+  const r=await fetch(`${SB_URL}/rest/v1/${table}`,{
+    method:'POST',headers:{'Content-Type':'application/json','apikey':SB_KEY,'Authorization':`Bearer ${SB_KEY}`,'Prefer':'return=minimal,resolution=merge-duplicates'},
+    body:JSON.stringify(data)
+  });
+  return r.ok;
+}
 let currentScreen='dashboard';
 let dashData=null;
 function switchScreen(name){
@@ -215,7 +222,7 @@ function renderExpenseForm(){
 function renderTaskForm(){
   return `<div class="glass fade-in">
     <div class="input-group"><label>\u0395\u03c1\u03b3\u03b1\u03c3\u03af\u03b1</label><input type="text" id="taskTitle" placeholder="\u03a4\u03af\u03c4\u03bb\u03bf\u03c2 \u03b5\u03c1\u03b3\u03b1\u03c3\u03af\u03b1\u03c2"/></div>
-    <div class="input-group"><label>\u03a0\u03c1\u03bf\u03c4\u03b5\u03c1\u03b1\u03b9\u03cc\u03c4\u03b7\u03c4\u03b1</label><select id="taskPri"><option value="medium">\u039c\u03b5\u03c3\u03b1\u03af\u03b1</option><option value="high">\u03a5\u03c8\u03b7\u03bb\u03ae</option><option value="low">\u03a7\u03b1\u03bc\u03b7\u03bb\u03ae</option></select></div>
+    <div class="input-group"><label>\u03a0\u03c1\u03bf\u03c4\u03b5\u03c1\u03b1\u03b9\u03cc\u03c4\u03b7\u03c4\u03b1</label><select id="taskPri"><option value="2">\u039c\u03b5\u03c3\u03b1\u03af\u03b1</option><option value="3">\u03a5\u03c8\u03b7\u03bb\u03ae</option><option value="1">\u03a7\u03b1\u03bc\u03b7\u03bb\u03ae</option></select></div>
     <button class="btn btn-primary" onclick="submitTask()">\u03a0\u03c1\u03bf\u03c3\u03b8\u03ae\u03ba\u03b7</button>
   </div>`;
 }
@@ -237,24 +244,28 @@ async function submitExpense(){
   const amt=parseFloat(document.getElementById('expAmount').value);
   if(!amt)return;
   const ok=await sbInsert('expenses',{amount:amt,category:document.getElementById('expCat').value,description:document.getElementById('expDesc').value||null,expense_date:new Date().toISOString().slice(0,10)});
-  if(ok){showToast('\u2705 \u0388\u03be\u03bf\u03b4\u03bf \u03ba\u03b1\u03c4\u03b1\u03c7\u03c9\u03c1\u03ae\u03b8\u03b7\u03ba\u03b5');document.getElementById('expAmount').value='';document.getElementById('expDesc').value='';}
+  if(ok){showToast('\u2705 \u0388\u03be\u03bf\u03b4\u03bf \u03ba\u03b1\u03c4\u03b1\u03c7\u03c9\u03c1\u03ae\u03b8\u03b7\u03ba\u03b5');document.getElementById('expAmount').value='';document.getElementById('expDesc').value='';dashData=await sbRpc('get_dashboard_data');}
+  else showToast('\u274c \u03a3\u03c6\u03ac\u03bb\u03bc\u03b1 \u03b1\u03c0\u03bf\u03b8\u03ae\u03ba\u03b5\u03c5\u03c3\u03b7\u03c2');
 }
 async function submitTask(){
   const title=document.getElementById('taskTitle').value;
   if(!title)return;
-  const ok=await sbInsert('tasks',{title,priority:document.getElementById('taskPri').value,status:'pending'});
+  const ok=await sbInsert('tasks',{title,priority:parseInt(document.getElementById('taskPri').value),status:'pending'});
   if(ok){showToast('\u2705 \u0395\u03c1\u03b3\u03b1\u03c3\u03af\u03b1 \u03c0\u03c1\u03bf\u03c3\u03c4\u03ad\u03b8\u03b7\u03ba\u03b5');document.getElementById('taskTitle').value='';}
+  else{showToast('\u274c \u03a3\u03c6\u03ac\u03bb\u03bc\u03b1 \u03b1\u03c0\u03bf\u03b8\u03ae\u03ba\u03b5\u03c5\u03c3\u03b7\u03c2');}
 }
 async function submitWellbeing(){
   const data={mood:document.getElementById('wbMood').value,energy_level:parseInt(document.getElementById('wbEnergy').value),sleep_quality:document.getElementById('wbSleep').value,log_date:new Date().toISOString().slice(0,10)};
-  const ok=await sbInsert('wellbeing_logs',data);
+  const ok=await sbUpsert('wellbeing_logs',data,'log_date');
   if(ok)showToast('\u2705 \u0395\u03c5\u03b5\u03be\u03af\u03b1 \u03b1\u03c0\u03bf\u03b8\u03b7\u03ba\u03b5\u03cd\u03c4\u03b7\u03ba\u03b5');
+  else showToast('\u274c \u03a3\u03c6\u03ac\u03bb\u03bc\u03b1 \u03b1\u03c0\u03bf\u03b8\u03ae\u03ba\u03b5\u03c5\u03c3\u03b7\u03c2');
 }
 async function submitNote(){
   const text=document.getElementById('noteText').value;
   if(!text)return;
   const ok=await sbInsert('journal_entries',{content:text,entry_date:new Date().toISOString().slice(0,10)});
   if(ok){showToast('\u2705 \u03a3\u03b7\u03bc\u03b5\u03af\u03c9\u03c3\u03b7 \u03b1\u03c0\u03bf\u03b8\u03b7\u03ba\u03b5\u03cd\u03c4\u03b7\u03ba\u03b5');document.getElementById('noteText').value='';}
+  else showToast('\u274c \u03a3\u03c6\u03ac\u03bb\u03bc\u03b1 \u03b1\u03c0\u03bf\u03b8\u03ae\u03ba\u03b5\u03c5\u03c3\u03b7\u03c2');
 }
 function showToast(msg){
   const t=document.createElement('div');
